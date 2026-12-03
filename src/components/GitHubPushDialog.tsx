@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import type { Wcmp2Record } from '../types/wcmp2';
 import type { FormState } from '../hooks/useWcmp2Form';
+import { getValidationEndpoints } from '../utils/runtimeConfig';
 import {
   getUser, listUserRepos, getRepo, getContents, getFileSha,
   getDefaultBranchSha, createBranch, putFile, createPR, makeBranchName,
@@ -49,7 +50,7 @@ This pull request ${isUpdate ? 'updates an existing' : 'adds a new'} metadata re
 
 ## Validation
 
-Before merging this PR, the record should pass the [WCMP2 Essential Test Suite](https://wis2-gdc.weather.gc.ca/processes/pywcmp-wis2-wcmp2-ets/execution).
+Before merging this PR, the record should pass the [WCMP2 Essential Test Suite](${getValidationEndpoints().etsUrl}).
 
 ## Checklist
 
