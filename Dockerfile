@@ -1,6 +1,6 @@
 # Stage 1: build
 FROM node:22-alpine AS builder
-ARG VITE_BASE_PATH=/
+ARG VITE_BASE_PATH=./
 ENV VITE_BASE_PATH=$VITE_BASE_PATH
 WORKDIR /app
 COPY package*.json ./
@@ -10,7 +10,7 @@ RUN npm run build
 
 # Stage 2: serve with vite preview (no nginx — proxy provided externally)
 FROM node:22-alpine
-ARG VITE_BASE_PATH=/
+ARG VITE_BASE_PATH=./
 ENV VITE_BASE_PATH=$VITE_BASE_PATH
 WORKDIR /app
 COPY package*.json ./

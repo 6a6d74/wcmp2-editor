@@ -1,10 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { Wcmp2Record } from '../types/wcmp2';
-
-const ETS_URL =
-  'https://wis2-gdc.weather.gc.ca/processes/pywcmp-wis2-wcmp2-ets/execution';
-const KPI_URL =
-  'https://wis2-gdc.weather.gc.ca/processes/pywcmp-wis2-wcmp2-kpi/execution';
+import { getValidationEndpoints } from '../utils/runtimeConfig';
 
 export interface EtsTestResult {
   id: string;
@@ -173,9 +169,10 @@ export function useValidation() {
     };
 
     try {
+      const { etsUrl, kpiUrl } = getValidationEndpoints();
       const [etsRes, kpiRes] = await Promise.allSettled([
-        fetchJson(ETS_URL),
-        fetchJson(KPI_URL),
+        fetchJson(etsUrl),
+        fetchJson(kpiUrl),
       ]);
 
       const ets = etsRes.status === 'fulfilled' ? parseEtsResponse(etsRes.value) : null;

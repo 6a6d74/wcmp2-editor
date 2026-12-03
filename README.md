@@ -172,11 +172,49 @@ docker build -t wcmp2-editor .
 docker run -d --name wcmp2-editor -p 8080:4173 wcmp2-editor
 ```
 
-If the app will be served under a sub-path (e.g. `/wcmp2-editor/`), pass `VITE_BASE_PATH` at build time:
+The build uses relative asset paths, so the same image or `dist/` works at the site root or under any sub-path (e.g. `/wcmp2-editor/`) without rebuilding. If you need absolute asset URLs, pass `VITE_BASE_PATH` at build time:
 
 ```bash
 docker build --build-arg VITE_BASE_PATH=/wcmp2-editor/ -t wcmp2-editor .
 ```
+
+---
+
+### Runtime configuration (`config.json`)
+
+At startup the editor reads `config.json` from the same folder as `index.html`. If the file is missing or invalid, the defaults are used:
+
+```json
+{
+  "validationApiBase": "https://wis2-gdc.weather.gc.ca/"
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `validationApiBase` | Root URL of an OGC API that offers the `pywcmp-wis2-wcmp2-ets` and `pywcmp-wis2-wcmp2-kpi` processes. It may be relative (e.g. `../../`); a relative value is resolved against the URL of the editor page. |
+
+A host deployment can change this file without rebuilding the editor.
+
+---
+
+### Bundling into a WMO Resource Catalogue
+
+The [WMO Resource Catalogue](https://github.com/wmo-im/wmo-resource-catalogue) can serve the editor from its API container without containing any editor code. The editor's built files are copied out of the published image into pygeoapi's static folder:
+
+```dockerfile
+ARG WCMP2_EDITOR_IMAGE=ghcr.io/6a6d74/wcmp2-editor:1.0.0
+FROM ${WCMP2_EDITOR_IMAGE} AS wcmp2-editor
+
+FROM geopython/pygeoapi:latest
+# ...
+COPY --from=wcmp2-editor /app/dist /pygeoapi/pygeoapi/static/editor
+RUN echo '{"validationApiBase": "../../"}' > /pygeoapi/pygeoapi/static/editor/config.json
+```
+
+The editor is then available at `<catalogue URL>/static/editor/index.html`, and validates records against the catalogue's own ETS and KPI processes.
+
+**Contract for downstream builds:** each published image contains the complete static build in `/app/dist`. The base path is relative, and `config.json` sits next to `index.html`. Pin a release tag (e.g. `1.0.0`) rather than `latest`.
 
 ---
 
@@ -222,8 +260,8 @@ server {
 - The app is a fully client-side SPA. All requests that do not match a static asset should be routed to `index.html` — configure your proxy's SPA fallback accordingly (e.g. `try_files $uri /index.html` in nginx, or equivalent).
 - The container makes outbound HTTPS requests to external services (WMO Codes Registry, Canadian WIS2 GDC validation API, OpenStreetMap tile servers, and `api.github.com`). Ensure outbound internet access is available, or configure appropriate firewall rules.
 - No persistent storage is required — the container is stateless.
-- Available image tags: `latest` (current `main` branch) and short commit SHAs (e.g. `a1b2c3d`) for pinning to a specific release.
-- If serving the app under a sub-path, build the image with `--build-arg VITE_BASE_PATH=/your-path/` so that asset URLs in the built output are prefixed correctly. The default is `/` (root).
+- Available image tags: `latest` (current `main` branch), release versions from `vX.Y.Z` git tags (`X.Y.Z` and `X.Y`), and short commit SHAs (e.g. `a1b2c3d`).
+- Asset URLs are relative (`./`) by default, so the image works under any sub-path that the proxy forwards to it. Set `--build-arg VITE_BASE_PATH=/your-path/` only if you need absolute URLs.
 - **Public-facing deployments must be placed behind a reverse proxy** (such as nginx, Caddy, or a cloud load balancer). The container runs `vite preview`, which is a lightweight file server with no TLS, rate limiting, or authentication. A reverse proxy provides HTTPS termination, access control, and protection against direct exposure of the internal port.
 
 ---
@@ -254,7 +292,9 @@ npm run build
 .github/
 └── workflows/
     ├── deploy-pages.yml   # Build and deploy to GitHub Pages on push to main
-    └── publish-docker.yml # Build and push Docker image to GHCR on push to main
+    └── publish-docker.yml # Build and push Docker image to GHCR on push to main and on vX.Y.Z tags
+public/
+└── config.json            # Runtime config (validation API base); hosts may overwrite
 src/
 ├── components/
 │   ├── kpi/               # Live KPI scoring panel
@@ -275,6 +315,7 @@ src/
     ├── countries.ts        # ISO 3166-1 alpha-3 country list
     ├── github.ts           # GitHub REST API helpers
     ├── kpiScorer.ts        # Local KPI calculation
+    ├── runtimeConfig.ts    # Loads ./config.json; resolves validation endpoints
     ├── vocabularies.ts     # Static fallback controlled vocabularies
     ├── wcmp2Builder.ts     # Form state → GeoJSON Feature
     └── wcmp2Parser.ts      # GeoJSON Feature → form state (for import)

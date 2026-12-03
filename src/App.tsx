@@ -21,6 +21,7 @@ import { useValidation } from './hooks/useValidation';
 import { scoreRecord } from './utils/kpiScorer';
 import { buildRecord, downloadRecord } from './utils/wcmp2Builder';
 import type { FormState } from './hooks/useWcmp2Form';
+import { getValidationEndpoints } from './utils/runtimeConfig';
 
 export default function App() {
   const { form, update, reset, load } = useWcmp2Form();
@@ -105,12 +106,12 @@ export default function App() {
             <div>
               WMO Core Metadata Profile v2 Editor — records validated by{' '}
               <a
-                href="https://wis2-gdc.weather.gc.ca"
+                href={getValidationEndpoints().apiRoot}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:underline"
               >
-                wis2-gdc.weather.gc.ca
+                {new URL(getValidationEndpoints().apiRoot).host}
               </a>
             </div>
             <div>
