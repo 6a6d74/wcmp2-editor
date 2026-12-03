@@ -196,6 +196,32 @@ At startup the editor reads `config.json` from the same folder as `index.html`. 
 
 A host deployment can change this file without rebuilding the editor.
 
+#### Setting `config.json` from environment variables (Docker)
+
+The Docker image can build `config.json` from a template when the container starts. Mount a template at `/app/config.template.json` (or point `WCMP2_CONFIG_TEMPLATE` at another path); each `${VAR}` or `${VAR:-default}` in it is replaced with the value from the container's environment:
+
+```json
+{
+  "validationApiBase": "${WMO_RESOURCE_CATALOGUE_API_URL}"
+}
+```
+
+```yaml
+services:
+  wcmp2-editor:
+    image: ghcr.io/6a6d74/wcmp2-editor:latest
+    env_file:
+      - my-deployment.env   # defines WMO_RESOURCE_CATALOGUE_API_URL
+    volumes:
+      - ./config.template.json:/app/config.template.json:ro
+```
+
+- Mount the template, not `/app/dist/config.json`: the container writes the rendered file there.
+- Use placeholders inside JSON strings. Values are escaped, so quotes and backslashes in them are safe.
+- If a variable has no value and no default, or the result is not valid JSON, the container logs a warning and keeps the `config.json` built into the image. The editor still starts.
+- With no template mounted, nothing changes.
+- `validationApiBase` is fetched by the user's browser, so it must be a URL the browser can reach — not a Docker-internal hostname.
+
 ---
 
 ### Bundling into a WMO Resource Catalogue
