@@ -17,5 +17,8 @@ COPY package*.json ./
 COPY vite.config.ts ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
+COPY docker/render-config.mjs ./docker/
 EXPOSE 4173
-CMD ["npm", "start"]
+# Render dist/config.json from /app/config.template.json (if mounted) using
+# the container's environment, then serve. See "Runtime configuration" in README.
+CMD ["sh", "-c", "node docker/render-config.mjs; exec npm start"]
