@@ -333,7 +333,7 @@ function ContactCard({
                     }}
                     className={`text-xs px-2 py-1 rounded-full border transition-colors ${
                       active
-                        ? 'bg-blue-600 text-white border-blue-600'
+                        ? 'bg-blue-600 text-on-accent border-blue-600'
                         : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
                     }`}
                   >

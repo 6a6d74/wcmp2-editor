@@ -196,7 +196,7 @@ export function OptionalSection({ form, update }: Props) {
                     onClick={() => handleSchemeChange(s.url)}
                     className={`text-xs px-2 py-1 rounded border transition-colors ${
                       pidSchemeUrl === s.url
-                        ? 'bg-blue-600 text-white border-blue-600'
+                        ? 'bg-blue-600 text-on-accent border-blue-600'
                         : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
                     }`}
                   >
@@ -267,7 +267,7 @@ export function OptionalSection({ form, update }: Props) {
               type="button"
               onClick={addPid}
               disabled={!canAdd}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 disabled:opacity-40"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-on-accent rounded text-sm hover:bg-blue-700 disabled:opacity-40"
             >
               <Plus size={14} /> Add identifier
             </button>

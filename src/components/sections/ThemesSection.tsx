@@ -178,7 +178,7 @@ export function ThemesSection({ form, update, disciplines = [] }: Props) {
                 onClick={() => toggleDiscipline(d.id, d.title)}
                 className={`text-left px-3 py-2 rounded-md border text-sm transition-colors ${
                   selected
-                    ? 'bg-blue-600 text-white border-blue-600'
+                    ? 'bg-blue-600 text-on-accent border-blue-600'
                     : 'bg-white text-gray-700 border-gray-200 hover:border-blue-400 hover:bg-blue-50'
                 }`}
               >
@@ -272,7 +272,7 @@ export function ThemesSection({ form, update, disciplines = [] }: Props) {
                   onClick={() => handleSchemeChange(s.url)}
                   className={`text-xs px-2 py-1 rounded border transition-colors ${
                     customScheme === s.url
-                      ? 'bg-blue-600 text-white border-blue-600'
+                      ? 'bg-blue-600 text-on-accent border-blue-600'
                       : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
                   }`}
                 >
@@ -331,7 +331,7 @@ export function ThemesSection({ form, update, disciplines = [] }: Props) {
             type="button"
             onClick={addCustomConcept}
             disabled={!customScheme || !customConceptId}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 disabled:opacity-40"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-on-accent rounded text-sm hover:bg-blue-700 disabled:opacity-40"
           >
             <Plus size={14} /> Add concept
           </button>

@@ -1,0 +1,162 @@
+/*
+ * Themes. Colours live in theme-colors.css; this file sets each theme's type,
+ * shape and depth, and the extra styling the vintage themes need.
+ * The selected theme is the data-theme attribute on <html>.
+ */
+
+/* ── Shared defaults: the light "chart paper" theme ─────────────────────── */
+:root {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --root-size: 16px;
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-full: 9999px;
+  --shadow-sheet: 0 1px 0 rgb(var(--ink) / 0.04), 0 0 0 1px rgb(var(--ink) / 0.06);
+  --shadow-lift: 0 12px 32px -8px rgb(var(--scrim) / 0.28), 0 0 0 1px rgb(var(--ink) / 0.08);
+  color-scheme: light;
+}
+
+html { font-size: var(--root-size); }
+
+/* ── Dark ──────────────────────────────────────────────────────────────── */
+[data-theme='dark'] {
+  --shadow-sheet: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-lift: 0 16px 40px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+  color-scheme: dark;
+}
+
+/* Coloured text sits on dark surfaces here, so lift it to the light end of its hue. */
+[data-theme='dark'] :is(.text-blue-500, .text-blue-600, .text-blue-700, .text-blue-800, .text-blue-900,
+  .hover\:text-blue-600:hover, .hover\:text-blue-700:hover) { color: rgb(var(--blue-900)); }
+[data-theme='dark'] :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900,
+  .hover\:text-red-600:hover) { color: rgb(var(--red-900)); }
+[data-theme='dark'] :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900) { color: rgb(var(--amber-900)); }
+[data-theme='dark'] :is(.text-green-600, .text-green-700, .text-green-800, .text-green-900) { color: rgb(var(--green-900)); }
+/* …except on filled buttons and chips, which keep their contrasting label. */
+[data-theme='dark'] :is(.bg-blue-600, .bg-blue-700, .bg-red-600) :is(svg, span) { color: inherit; }
+
+/* ── Sun/SGI: 1990s Unix workstation ───────────────────────────────────── */
+[data-theme='motif'] {
+  --font-sans: Helvetica, 'Helvetica Neue', 'Nimbus Sans', Arial, sans-serif;
+  --font-mono: 'Courier New', Courier, 'Nimbus Mono PS', monospace;
+  --root-size: 15px;
+  --radius-sm: 0; --radius: 0; --radius-md: 0; --radius-lg: 0; --radius-xl: 0; --radius-full: 0;
+  --shadow-sheet: none;
+  --shadow-lift: 4px 4px 0 rgb(var(--gray-800) / 0.55);
+  --bevel-light: rgb(var(--gray-50));
+  --bevel-dark: rgb(var(--gray-400));
+}
+
+/* Raised: windows, the sheet, buttons with a fill or an outline */
+[data-theme='motif'] :is(.sheet, .app-header, [role='dialog'], [role='alertdialog'], [role='menu'],
+  button:not([role^='menuitem']):is([class*='bg-'], [class*='ring-'], [class*='border'])) {
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: none;
+  --tw-ring-shadow: 0 0 #0000;
+}
+[data-theme='motif'] button:not([role^='menuitem']):is([class*='bg-'], [class*='ring-'], [class*='border']):active:not(:disabled) {
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+}
+[data-theme='motif'] :is([role='dialog'], [role='alertdialog'], [role='menu']) {
+  box-shadow: var(--shadow-lift);
+}
+/* Sunken: text fields */
+[data-theme='motif'] :is(input:not([type='checkbox']):not([type='radio']), select, textarea:not(.json-input)) {
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  background-color: rgb(var(--gray-50));
+}
+/* Section and panel headings become title bars */
+[data-theme='motif'] :is(.section-head, .panel-head) {
+  background: rgb(var(--blue-600));
+  color: rgb(var(--on-accent));
+  margin-left: -2.5rem;
+  margin-right: -2.5rem;
+  padding: 0.35rem 2.5rem;
+}
+[data-theme='motif'] .panel-head { margin: 0; padding-left: 1.25rem; padding-right: 1.25rem; height: auto; min-height: 2.5rem; }
+[data-theme='motif'] :is(.section-head, .panel-head) :is(h2, span, button) { color: rgb(var(--on-accent)); }
+[data-theme='motif'] :is(.section-head, .panel-head) h2 { font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; }
+@media (max-width: 639px) {
+  [data-theme='motif'] .section-head { margin-left: -1.25rem; margin-right: -1.25rem; padding-left: 1.25rem; padding-right: 1.25rem; }
+}
+
+/* ── Ext JS classic: late-2000s web application ────────────────────────── */
+[data-theme='extjs'] {
+  --font-sans: Tahoma, Verdana, Arial, sans-serif;
+  --font-mono: 'Courier New', Courier, monospace;
+  --root-size: 14.5px;
+  --radius-sm: 2px; --radius: 2px; --radius-md: 3px; --radius-lg: 3px; --radius-xl: 4px;
+  --shadow-sheet: 0 0 0 1px rgb(var(--gray-300));
+  --shadow-lift: 2px 2px 6px rgb(0 0 0 / 0.35), 0 0 0 1px rgb(var(--gray-300));
+  --ext-header: linear-gradient(to bottom, #dae7f6 0%, #cddef3 45%, #c3d6f0 100%);
+  --ext-button: linear-gradient(to bottom, #ffffff 0%, #f0f4fa 48%, #dde7f5 52%, #e8eef8 100%);
+  --ext-button-primary: linear-gradient(to bottom, #6a9ad8 0%, #3e70b9 48%, #2b5ea6 52%, #3a6cb4 100%);
+}
+[data-theme='extjs'] .app-header {
+  background-image: var(--ext-header);
+  border-bottom-color: rgb(var(--gray-300));
+}
+[data-theme='extjs'] :is(.section-head, .panel-head) {
+  background-image: var(--ext-header);
+  border: 1px solid rgb(var(--gray-300));
+  margin-left: -2.5rem;
+  margin-right: -2.5rem;
+  margin-top: -2.25rem;
+  padding: 0.4rem 0.75rem;
+}
+[data-theme='extjs'] .panel-head { margin: 0; border-width: 0 0 1px; height: auto; min-height: 2.25rem; }
+[data-theme='extjs'] :is(.section-head, .panel-head) h2 {
+  color: rgb(var(--blue-600));
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (max-width: 639px) {
+  [data-theme='extjs'] .section-head { margin-left: -1.25rem; margin-right: -1.25rem; }
+}
+[data-theme='extjs'] :is(button[class*='ring-'], button[class*='border']):not(.btn-primary) {
+  background-image: var(--ext-button);
+  border-color: rgb(var(--gray-300));
+}
+[data-theme='extjs'] .btn-primary:not(:disabled) {
+  background-image: var(--ext-button-primary);
+}
+[data-theme='extjs'] :is(input:not([type='checkbox']):not([type='radio']), select, textarea:not(.json-input)) {
+  border-color: rgb(var(--gray-300));
+  border-top-color: #7eadd9;
+}
+
+/* ── ASCII: monochrome terminal ────────────────────────────────────────── */
+[data-theme='ascii'] {
+  --font-sans: 'Atkinson Hyperlegible Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: var(--font-sans);
+  --root-size: 15px;
+  --radius-sm: 0; --radius: 0; --radius-md: 0; --radius-lg: 0; --radius-xl: 0; --radius-full: 0;
+  --shadow-sheet: none;
+  --shadow-lift: none;
+  color-scheme: dark;
+}
+[data-theme='ascii'] *,
+[data-theme='ascii'] *::before,
+[data-theme='ascii'] *::after {
+  border-style: dashed;
+  transition: none !important;
+  animation: none !important;
+}
+[data-theme='ascii'] :is(.sheet, [role='dialog'], [role='alertdialog'], [role='menu']) {
+  border: 1px dashed rgb(var(--gray-500));
+}
+[data-theme='ascii'] :is(.section-head, .panel-head) h2::before { content: '== '; color: rgb(var(--gray-400)); }
+[data-theme='ascii'] :is(.section-head, .panel-head) h2::after { content: ' =='; color: rgb(var(--gray-400)); }
+[data-theme='ascii'] :is(.btn-primary, .btn-secondary)::before { content: '['; margin-right: 0.15em; }
+[data-theme='ascii'] :is(.btn-primary, .btn-secondary)::after { content: ']'; margin-left: 0.15em; }
+[data-theme='ascii'] :is(.btn-primary, .btn-secondary) svg { display: none; }
+[data-theme='ascii'] ::selection { background: rgb(var(--ink)); color: rgb(var(--surface)); }
+[data-theme='ascii'] .json-input::selection { background: rgb(var(--ink) / 0.35); color: transparent; }
+[data-theme='ascii'] .leaflet-container { filter: grayscale(1) contrast(1.1); }
+[data-theme='ascii'] .spine-line { display: none; }

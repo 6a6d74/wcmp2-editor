@@ -175,7 +175,7 @@ export function JsonDrawer({
                   onClick={onSave}
                   disabled={!canSave}
                   title={canSave ? 'Save changes (Ctrl+S or ⌘S)' : 'Fix the problem above to save'}
-                  className="h-8 px-4 rounded-md text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed"
+                  className="btn-primary h-8 px-4 rounded-md text-sm font-semibold text-on-accent bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed"
                 >
                   Save changes
                 </button>

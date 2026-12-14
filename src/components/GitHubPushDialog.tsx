@@ -80,7 +80,7 @@ function StepIndicator({ step }: { step: Step }) {
           }`}>
             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${
               i < idx ? 'bg-green-100 text-green-700' :
-              i === idx ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500'
+              i === idx ? 'bg-blue-600 text-on-accent' : 'bg-gray-200 text-gray-500'
             }`}>
               {i < idx ? '✓' : i + 1}
             </span>
@@ -337,7 +337,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/40">
+    <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-scrim/40">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl mx-4 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
@@ -567,7 +567,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
                   />
                   <button
                     onClick={confirmNewFolder}
-                    className="px-3 py-1.5 rounded bg-blue-600 text-white text-sm hover:bg-blue-700"
+                    className="px-3 py-1.5 rounded bg-blue-600 text-on-accent text-sm hover:bg-blue-700"
                   >
                     Create
                   </button>
@@ -616,7 +616,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
                   <div className="flex gap-2">
                     <button
                       onClick={() => { setFileExistsPrompt(false); proceedToReview(true); }}
-                      className="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white text-sm font-medium"
+                      className="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-medium"
                     >
                       Update existing file
                     </button>
@@ -644,7 +644,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
                     href={prResult.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded bg-green-600 hover:bg-green-700 text-white text-sm font-medium"
+                    className="inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded bg-green-600 hover:bg-green-700 text-on-accent text-sm font-medium"
                   >
                     View pull request <ExternalLink size={13} />
                   </a>
@@ -714,7 +714,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
               <button
                 onClick={handleConnect}
                 disabled={!tokenInput.trim() || authBusy}
-                className="px-4 py-2 rounded bg-gray-900 hover:bg-gray-700 disabled:opacity-40 text-white text-sm font-medium flex items-center gap-2 transition-colors"
+                className="px-4 py-2 rounded bg-gray-900 hover:bg-gray-700 disabled:opacity-40 text-on-accent text-sm font-medium flex items-center gap-2 transition-colors"
               >
                 {authBusy ? <Loader size={14} className="animate-spin" /> : <GitBranch size={14} />}
                 Connect
@@ -725,7 +725,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
               <button
                 onClick={handleConfirmLocation}
                 disabled={!filename.trim() || checkingFile}
-                className="flex items-center gap-2 px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-sm font-medium transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-on-accent text-sm font-medium transition-colors"
               >
                 {checkingFile && <Loader size={13} className="animate-spin" />}
                 Use this location →
@@ -736,7 +736,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
               <button
                 onClick={handlePush}
                 disabled={pushing || !prTitle.trim()}
-                className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-sm font-medium flex items-center gap-2 transition-colors"
+                className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-on-accent text-sm font-medium flex items-center gap-2 transition-colors"
               >
                 {pushing && <Loader size={14} className="animate-spin" />}
                 {pushing ? 'Creating PR…' : 'Create pull request'}
@@ -746,7 +746,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
             {prResult && (
               <button
                 onClick={onClose}
-                className="px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 text-white text-sm font-medium transition-colors"
+                className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 text-on-accent text-sm font-medium transition-colors"
               >
                 Done
               </button>

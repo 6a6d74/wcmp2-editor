@@ -1,6 +1,9 @@
 @import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 @import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
 
+@import './theme-colors.css';
+@import './themes.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,14 +13,10 @@
     box-sizing: border-box;
   }
 
-  html {
-    color-scheme: light;
-  }
-
   body {
     margin: 0;
     @apply bg-paper font-sans text-ink;
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -36,6 +35,13 @@
   select:focus-visible,
   textarea:focus-visible {
     outline-offset: 0;
+  }
+
+  /* Form fields take the theme's surface and ink unless a class says otherwise
+     (:where keeps this weaker than any utility class). */
+  :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    background-color: rgb(var(--surface));
+    color: rgb(var(--ink));
   }
 
   input[type='checkbox'],
@@ -72,7 +78,7 @@
 
 /* The JSON editor's textarea is see-through over a highlighted copy: keep its selection see-through too. */
 .json-input::selection {
-  background: rgba(31, 85, 196, 0.22);
+  background: rgb(var(--blue-600) / 0.22);
   color: transparent;
 }
 

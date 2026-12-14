@@ -80,7 +80,7 @@ export function TemporalSection({ form, update }: Props) {
                 onClick={() => update('timeType', t)}
                 className={`px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${
                   form.timeType === t
-                    ? 'bg-blue-600 text-white border-blue-600'
+                    ? 'bg-blue-600 text-on-accent border-blue-600'
                     : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
                 }`}
               >

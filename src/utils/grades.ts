@@ -9,8 +9,8 @@ export const GRADES: { grade: Grade; cell: string; chip: string }[] = [
   { grade: 'E', cell: 'bg-blue-100', chip: 'bg-blue-100 text-ink' },
   { grade: 'D', cell: 'bg-blue-200', chip: 'bg-blue-200 text-ink' },
   { grade: 'C', cell: 'bg-blue-300', chip: 'bg-blue-300 text-ink' },
-  { grade: 'B', cell: 'bg-blue-500', chip: 'bg-blue-600 text-white' },
-  { grade: 'A', cell: 'bg-blue-800', chip: 'bg-blue-800 text-white' },
+  { grade: 'B', cell: 'bg-blue-500', chip: 'bg-blue-600 text-on-accent' },
+  { grade: 'A', cell: 'bg-blue-800', chip: 'bg-blue-800 text-on-accent' },
 ];
 
 export function gradeChipClass(grade: string): string {

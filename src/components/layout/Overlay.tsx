@@ -113,7 +113,7 @@ export function Drawer({ title, onClose, children, aside, footer, width = 440, r
   const panelRef = useEscapeAndFocus(onClose);
   return (
     <>
-      <div className="fixed inset-0 z-[1140] bg-ink/30 lg:hidden" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 z-[1140] bg-scrim/30 lg:hidden" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
@@ -127,7 +127,7 @@ export function Drawer({ title, onClose, children, aside, footer, width = 440, r
             <ResizeHandle width={width} min={resize.min} max={resize.max} onResize={resize.onResize} />
           </div>
         )}
-        <div className="flex items-center gap-3 px-5 h-14 border-b border-gray-200 shrink-0">
+        <div className="panel-head flex items-center gap-3 px-5 h-14 border-b border-gray-200 shrink-0">
           <h2 className="text-base font-semibold text-ink">{title}</h2>
           {aside}
           <button
@@ -164,7 +164,7 @@ export function ConfirmDialog({
 }: ConfirmProps) {
   const panelRef = useEscapeAndFocus(onCancel, true);
   return (
-    <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-ink/40 p-4">
+    <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-scrim/40 p-4">
       <div
         ref={panelRef}
         role="alertdialog"
@@ -196,7 +196,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={confirmDisabled}
-            className={`h-9 px-4 rounded-md text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`btn-primary h-9 px-4 rounded-md text-sm font-semibold text-on-accent disabled:opacity-50 disabled:cursor-not-allowed ${
               danger ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
             }`}
           >

@@ -125,7 +125,7 @@ export function PropertiesSection({ form, update, resourceTypes = RESOURCE_TYPES
                   }
                   className={`px-3 py-1.5 rounded-md border text-sm transition-colors ${
                     selected
-                      ? 'bg-blue-600 text-white border-blue-600'
+                      ? 'bg-blue-600 text-on-accent border-blue-600'
                       : 'bg-white text-gray-700 border-gray-200 hover:border-blue-400 hover:bg-blue-50'
                   }`}
                 >

@@ -213,7 +213,7 @@ export function GeospatialSection({ form, update }: Props) {
             onClick={() => switchMode(id)}
             className={`px-3 py-1.5 rounded-md border text-sm font-medium transition-colors ${
               mode === id
-                ? 'bg-blue-600 text-white border-blue-600'
+                ? 'bg-blue-600 text-on-accent border-blue-600'
                 : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
             }`}
           >
@@ -305,7 +305,7 @@ export function GeospatialSection({ form, update }: Props) {
             type="button"
             onClick={applyManual}
             disabled={!manualValid}
-            className="px-4 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="px-4 py-1.5 bg-blue-600 text-on-accent text-sm rounded-md hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             Apply
           </button>

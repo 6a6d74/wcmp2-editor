@@ -331,7 +331,7 @@ export function LeafletMapWidget({ geometry, onChange }: Props) {
       {/* Geometry-type conflict dialog — rendered as a React overlay to avoid
           the scroll-to-top side-effect that window.confirm causes */}
       {dialog && (
-        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40">
+        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-scrim/40">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-sm mx-4 p-6 space-y-4">
             <p className="text-sm text-gray-700">{dialog.message}</p>
             <div className="flex gap-3 justify-end">
@@ -345,7 +345,7 @@ export function LeafletMapWidget({ geometry, onChange }: Props) {
               <button
                 type="button"
                 onClick={() => { dialog.onConfirm(); setDialog(null); }}
-                className="px-4 py-2 rounded text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors"
+                className="px-4 py-2 rounded text-sm font-medium text-on-accent bg-blue-600 hover:bg-blue-500 transition-colors"
               >
                 Proceed
               </button>

@@ -100,7 +100,7 @@ export function ImportDialog({ onImport, onClose }: Props) {
     }`;
 
   return (
-    <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/40">
+    <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-scrim/40">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
@@ -176,7 +176,7 @@ export function ImportDialog({ onImport, onClose }: Props) {
                   <button
                     onClick={handleUrl}
                     disabled={!url.trim() || status === 'loading'}
-                    className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium transition-colors"
+                    className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-on-accent text-sm font-medium transition-colors"
                   >
                     Load
                   </button>
@@ -246,7 +246,7 @@ export function ImportDialog({ onImport, onClose }: Props) {
           <button
             onClick={() => parsedForm && onImport(parsedForm, recordTitle)}
             disabled={!parsedForm}
-            className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-sm font-medium transition-colors"
+            className="px-4 py-2 rounded bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-on-accent text-sm font-medium transition-colors"
           >
             Load into editor
           </button>

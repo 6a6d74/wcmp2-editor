@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="h-9 px-4 rounded-md text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700"
+            className="h-9 px-4 rounded-md text-sm font-semibold text-on-accent bg-blue-600 hover:bg-blue-700"
           >
             Reload the editor
           </button>

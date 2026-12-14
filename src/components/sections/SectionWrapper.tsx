@@ -19,7 +19,7 @@ export function SectionWrapper({ id, title, required, children }: Props) {
       aria-labelledby={headingId}
       className="scroll-mt-[84px] md:scroll-mt-[68px] px-5 sm:px-10 pt-9 pb-10 border-t border-gray-200 first:border-t-0"
     >
-      <header className="flex items-center gap-3 mb-6">
+      <header className="section-head flex items-center gap-3 mb-6">
         {info && <StateMark state={info.state} required={!!required} size={16} />}
         <h2
           id={headingId}

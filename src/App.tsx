@@ -6,6 +6,7 @@ import { JsonDrawer } from './components/JsonDrawer';
 import { SectionStatusContext } from './components/sections/sectionContext';
 import { useActiveSection } from './hooks/useActiveSection';
 import { usePanelLayout, DEFAULT_PANEL_WIDTH } from './hooks/usePanelLayout';
+import { useTheme, ThemeContext } from './hooks/useTheme';
 import { sectionStatuses } from './utils/sectionStatus';
 import { Braces } from 'lucide-react';
 import { KpiPanel } from './components/kpi/KpiPanel';
@@ -54,6 +55,7 @@ export default function App() {
   const activeId = useActiveSection(SECTION_IDS);
   const closePanel = useCallback(() => setPanel(null), []);
   const layout = usePanelLayout();
+  const { choice: themeChoice, theme, setChoice: setThemeChoice } = useTheme();
 
   // ── Record JSON editing ────────────────────────────────────────────────
   // The draft holds what the user typed in the JSON panel, and the JSON it
@@ -147,6 +149,7 @@ export default function App() {
   };
 
   return (
+    <ThemeContext.Provider value={theme}>
     <div className="min-h-screen bg-paper">
       <a
         href="#identity"
@@ -163,6 +166,8 @@ export default function App() {
         onReset={() => guard('reset')}
         onImport={() => guard('import')}
         onPushToGitHub={() => guard('github')}
+        themeChoice={themeChoice}
+        onThemeChange={setThemeChoice}
         validating={validationResult.loading}
       />
 
@@ -176,7 +181,7 @@ export default function App() {
 
         <main className="flex-1 min-w-0 px-0 md:px-8 md:py-8">
           <SectionStatusContext.Provider value={sections}>
-            <div className="max-w-[760px] mx-auto bg-white md:rounded-lg shadow-sheet">
+            <div className="sheet max-w-[760px] mx-auto bg-white md:rounded-lg shadow-sheet">
               <IdentitySection form={form} update={handleUpdate} />
               <PropertiesSection form={form} update={handleUpdate} resourceTypes={vocab.resourceTypes} />
               <ThemesSection form={form} update={handleUpdate} disciplines={vocab.disciplines} />
@@ -347,5 +352,6 @@ export default function App() {
         </ConfirmDialog>
       )}
     </div>
+    </ThemeContext.Provider>
   );
 }

@@ -44,7 +44,7 @@ function QualityBlock({ kpi, onShowQuality }: { kpi: KpiSummary; onShowQuality: 
 export function Sidebar({ sections, activeId, kpi, onShowQuality }: SpineProps) {
   return (
     <aside
-      className="hidden md:flex flex-col sticky top-[68px] h-[calc(100vh-68px)] w-60 shrink-0 overflow-y-auto border-r border-gray-200"
+      className="spine hidden md:flex flex-col sticky top-[68px] h-[calc(100vh-68px)] w-60 shrink-0 overflow-y-auto border-r border-gray-200"
       aria-label="Record outline"
     >
       <QualityBlock kpi={kpi} onShowQuality={onShowQuality} />
@@ -52,7 +52,7 @@ export function Sidebar({ sections, activeId, kpi, onShowQuality }: SpineProps) 
       <nav className="px-3 pb-6 border-t border-gray-200 pt-4" aria-label="Sections">
         <ol className="relative">
           {/* the spine itself */}
-          <span aria-hidden="true" className="absolute left-[18px] top-4 bottom-4 w-px bg-gray-300" />
+          <span aria-hidden="true" className="spine-line absolute left-[18px] top-4 bottom-4 w-px bg-gray-300" />
           {sections.map(s => {
             const active = s.id === activeId;
             return (
