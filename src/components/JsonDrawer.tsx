@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Copy, Check, Download } from 'lucide-react';
 import type { Wcmp2Record } from '../types/wcmp2';
 import { Drawer } from './layout/Overlay';
@@ -30,9 +30,11 @@ interface Props {
   record: Wcmp2Record;
   onDownload: () => void;
   onClose: () => void;
+  width: number;
+  resize?: ComponentProps<typeof Drawer>['resize'];
 }
 
-export function JsonDrawer({ record, onDownload, onClose }: Props) {
+export function JsonDrawer({ record, onDownload, onClose, width, resize }: Props) {
   const [copied, setCopied] = useState(false);
   const json = useMemo(() => JSON.stringify(record, null, 2), [record]);
   const nodes = useMemo(() => highlight(json), [json]);
@@ -47,6 +49,8 @@ export function JsonDrawer({ record, onDownload, onClose }: Props) {
     <Drawer
       title="Record JSON"
       onClose={onClose}
+      width={width}
+      resize={resize}
       footer={
         <div className="flex items-center gap-2">
           <p className="text-xs text-gray-500 mr-auto">Updates as you edit.</p>

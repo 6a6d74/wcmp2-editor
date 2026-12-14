@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, ShieldCheck, RotateCcw, FolderOpen, GitBranch, ChevronDown, Braces, Loader2 } from 'lucide-react';
+import { Download, ShieldCheck, RotateCcw, FolderOpen, GitBranch, ChevronDown, Loader2 } from 'lucide-react';
 
 interface HeaderProps {
   title: string;
@@ -9,7 +9,6 @@ interface HeaderProps {
   onReset: () => void;
   onImport: () => void;
   onPushToGitHub: () => void;
-  onShowJson: () => void;
   validating: boolean;
 }
 
@@ -93,10 +92,12 @@ function RecordMenu({ items }: { items: MenuItem[] }) {
 }
 
 export function Header({
-  title, recordId, onValidate, onDownload, onReset, onImport, onPushToGitHub, onShowJson, validating,
+  title, recordId, onValidate, onDownload, onReset, onImport, onPushToGitHub, validating,
 }: HeaderProps) {
+  // z-1160: above side panels (z-1150) so the Record menu always opens on top
+  // of them, and below modal dialogs (z-1200).
   return (
-    <header className="sticky top-0 z-[1100] bg-white border-b border-gray-200">
+    <header className="sticky top-0 z-[1160] bg-white border-b border-gray-200">
       <div className="flex items-center gap-4 px-4 sm:px-6 h-[68px]">
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2 min-w-0">
@@ -114,7 +115,6 @@ export function Header({
           <RecordMenu
             items={[
               { label: 'Import a record…', icon: FolderOpen, onSelect: onImport },
-              { label: 'View record JSON', icon: Braces, onSelect: onShowJson },
               { label: 'Push to GitHub…', icon: GitBranch, onSelect: onPushToGitHub },
               { label: 'Reset record…', icon: RotateCcw, onSelect: onReset, danger: true },
             ]}

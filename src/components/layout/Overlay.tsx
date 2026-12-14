@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 function useEscapeAndFocus(onClose: () => void) {
@@ -29,13 +29,84 @@ interface DrawerProps {
   /** Shown beside the title, e.g. a status chip. */
   aside?: ReactNode;
   footer?: ReactNode;
+  /** Panel width in pixels on screens wide enough to show it beside the editor. */
+  width?: number;
+  /** Given with width: lets the user drag the panel's left edge to resize it. */
+  resize?: {
+    min: number;
+    max: number;
+    onResize: (width: number) => void;
+  };
+}
+
+function ResizeHandle({ width, min, max, onResize }: { width: number; min: number; max: number; onResize: (w: number) => void }) {
+  const [dragging, setDragging] = useState(false);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    document.body.classList.add('is-resizing');
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    onResize(window.innerWidth - e.clientX);
+  };
+  const stop = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    e.currentTarget.releasePointerCapture(e.pointerId);
+    setDragging(false);
+    document.body.classList.remove('is-resizing');
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 120 : 32;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); onResize(width + step); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); onResize(width - step); }
+    else if (e.key === 'Home') { e.preventDefault(); onResize(max); }
+    else if (e.key === 'End') { e.preventDefault(); onResize(min); }
+  };
+
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize panel"
+      aria-valuenow={width}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      tabIndex={0}
+      title="Drag to resize"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+      onKeyDown={onKeyDown}
+      className="group absolute left-0 top-0 bottom-0 -translate-x-1/2 w-3 z-10 cursor-col-resize touch-none focus:outline-none"
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute left-1/2 top-0 bottom-0 -translate-x-1/2 transition-[width,background-color] ${
+          dragging
+            ? 'w-[3px] bg-blue-600'
+            : 'w-px bg-transparent group-hover:w-[3px] group-hover:bg-blue-400 group-focus-visible:w-[3px] group-focus-visible:bg-blue-600'
+        }`}
+      />
+      <span
+        aria-hidden="true"
+        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-10 w-1.5 rounded-full ${
+          dragging ? 'bg-blue-600' : 'bg-gray-300 group-hover:bg-blue-400 group-focus-visible:bg-blue-600'
+        }`}
+      />
+    </div>
+  );
 }
 
 /**
  * Right-hand panel that sits beside the form rather than over it on wide
  * screens, so the record stays editable while results are open.
  */
-export function Drawer({ title, onClose, children, aside, footer }: DrawerProps) {
+export function Drawer({ title, onClose, children, aside, footer, width = 440, resize }: DrawerProps) {
   const panelRef = useEscapeAndFocus(onClose);
   return (
     <>
@@ -45,8 +116,14 @@ export function Drawer({ title, onClose, children, aside, footer }: DrawerProps)
         role="dialog"
         aria-label={title}
         tabIndex={-1}
-        className="drawer-in fixed z-[1150] top-[68px] right-0 bottom-0 w-full sm:w-[440px] bg-white border-l border-gray-200 shadow-lift flex flex-col focus:outline-none"
+        style={{ '--drawer-w': `${width}px` } as React.CSSProperties}
+        className="drawer-in fixed z-[1150] top-[68px] right-0 bottom-0 w-full sm:w-[var(--drawer-w)] bg-white border-l border-gray-200 shadow-lift flex flex-col focus:outline-none"
       >
+        {resize && (
+          <div className="hidden lg:block">
+            <ResizeHandle width={width} min={resize.min} max={resize.max} onResize={resize.onResize} />
+          </div>
+        )}
         <div className="flex items-center gap-3 px-5 h-14 border-b border-gray-200 shrink-0">
           <h2 className="text-base font-semibold text-ink">{title}</h2>
           {aside}

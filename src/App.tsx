@@ -5,6 +5,7 @@ import { Drawer, ConfirmDialog } from './components/layout/Overlay';
 import { JsonDrawer } from './components/JsonDrawer';
 import { SectionStatusContext } from './components/sections/sectionContext';
 import { useActiveSection } from './hooks/useActiveSection';
+import { usePanelLayout, DEFAULT_PANEL_WIDTH } from './hooks/usePanelLayout';
 import { sectionStatuses } from './utils/sectionStatus';
 import { Braces } from 'lucide-react';
 import { KpiPanel } from './components/kpi/KpiPanel';
@@ -49,6 +50,9 @@ export default function App() {
   const sections = useMemo(() => sectionStatuses(form), [form]);
   const activeId = useActiveSection(SECTION_IDS);
   const closePanel = useCallback(() => setPanel(null), []);
+  const layout = usePanelLayout();
+  const sidePanelWidth = panel === 'json' ? layout.panelWidth : DEFAULT_PANEL_WIDTH;
+  const editorPush = panel === 'json' || panel === 'validation' ? layout.pushFor(sidePanelWidth) : 0;
 
   // Intercepts the first user edit after an import and asks about the updated timestamp.
   const handleUpdate = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
@@ -105,13 +109,15 @@ export default function App() {
         onReset={() => setShowReset(true)}
         onImport={() => setShowImport(true)}
         onPushToGitHub={() => setShowGitHub(true)}
-        onShowJson={() => setPanel('json')}
         validating={validationResult.loading}
       />
 
       <SpineStrip sections={sections} activeId={activeId} kpi={kpi} onShowQuality={() => setPanel('quality')} />
 
-      <div className={`flex max-w-[1480px] mx-auto ${panel && panel !== 'quality' ? 'lg:mr-[440px] lg:max-w-none' : ''}`}>
+      <div
+        className={`flex max-w-[1480px] mx-auto ${editorPush ? 'max-w-none' : ''}`}
+        style={editorPush ? { marginRight: editorPush } : undefined}
+      >
         <Sidebar sections={sections} activeId={activeId} kpi={kpi} onShowQuality={() => setPanel('quality')} />
 
         <main className="flex-1 min-w-0 px-0 md:px-8 md:py-8">
@@ -167,11 +173,30 @@ export default function App() {
       {panel === 'quality' && (
         <Drawer title="Quality score" onClose={closePanel}>
           <KpiPanel kpi={kpi} sections={sections} activeId={activeId} />
+          <div className="px-5 pb-8">
+            <button
+              type="button"
+              onClick={() => setPanel('json')}
+              className="flex items-center gap-2 text-sm font-medium text-blue-700 hover:underline"
+            >
+              <Braces size={15} /> View record JSON
+            </button>
+          </div>
         </Drawer>
       )}
 
       {panel === 'json' && (
-        <JsonDrawer record={record} onDownload={handleDownload} onClose={closePanel} />
+        <JsonDrawer
+          record={record}
+          onDownload={handleDownload}
+          onClose={closePanel}
+          width={layout.panelWidth}
+          resize={
+            layout.canResize
+              ? { min: layout.minPanelWidth, max: layout.maxPanelWidth, onResize: layout.setPanelWidth }
+              : undefined
+          }
+        />
       )}
 
       {panel === 'validation' && (
