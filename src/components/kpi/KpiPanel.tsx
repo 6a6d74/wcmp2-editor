@@ -1,83 +1,91 @@
-import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useState } from 'react';
-import type { KpiSummary } from '../../utils/kpiScorer';
-
-const GRADE_BG: Record<string, string> = {
-  A: 'bg-green-100 text-green-800',
-  B: 'bg-lime-100 text-lime-800',
-  C: 'bg-yellow-100 text-yellow-800',
-  D: 'bg-orange-100 text-orange-800',
-  E: 'bg-red-100 text-red-700',
-  F: 'bg-red-200 text-red-800',
-};
-
-const BAR_COLOR: Record<string, string> = {
-  A: 'bg-green-500',
-  B: 'bg-lime-500',
-  C: 'bg-yellow-400',
-  D: 'bg-orange-400',
-  E: 'bg-red-400',
-  F: 'bg-red-600',
-};
+import type { KpiResult, KpiSummary } from '../../utils/kpiScorer';
+import type { SectionInfo } from '../../utils/sectionStatus';
+import { GRADES, gradeFor } from '../../utils/grades';
+import { scrollToSection } from '../../utils/scroll';
 
 interface Props {
   kpi: KpiSummary;
+  sections: SectionInfo[];
+  activeId: string;
 }
 
-export function KpiPanel({ kpi }: Props) {
-  const [open, setOpen] = useState(true);
+function sectionForKpi(sections: SectionInfo[], kpiId: string): SectionInfo | undefined {
+  return sections.find(s => s.kpiIds.includes(kpiId));
+}
 
+function CheckRow({ r, section }: { r: KpiResult; section?: SectionInfo }) {
+  const unscored = r.maxScore === 0;
+  const pct = unscored ? 0 : (r.score / r.maxScore) * 100;
+  const cell = GRADES.find(g => g.grade === gradeFor(pct))?.cell ?? 'bg-blue-50';
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
-      <button
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors"
-      >
-        <div className="flex items-center gap-3">
-          <span className="font-semibold text-gray-800">Metadata Quality Score</span>
-          <span
-            className={`px-2 py-0.5 rounded text-sm font-bold ${GRADE_BG[kpi.grade] || 'bg-gray-100 text-gray-700'}`}
+    <li className="py-3">
+      <div className="flex items-baseline justify-between gap-3">
+        {section ? (
+          <button
+            type="button"
+            onClick={() => scrollToSection(section.id)}
+            className="text-sm font-medium text-ink hover:text-blue-700 hover:underline text-left"
           >
-            {kpi.grade} — {kpi.percentage}%
-          </span>
-        </div>
-        {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-      </button>
-
-      {open && (
-        <div className="divide-y divide-gray-100">
-          {kpi.results.map(r => {
-            const pct = r.maxScore > 0 ? (r.score / r.maxScore) * 100 : 0;
-            const grade = pct >= 80 ? 'A' : pct >= 65 ? 'B' : pct >= 50 ? 'C' : pct >= 35 ? 'D' : pct >= 20 ? 'E' : 'F';
-            return (
-              <div key={r.id} className="px-4 py-3">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-medium text-gray-700">{r.name}</span>
-                  <span className="text-xs text-gray-500 font-mono">
-                    {r.score}/{r.maxScore}
-                  </span>
-                </div>
-                <div className="w-full bg-gray-100 rounded-full h-1.5 mb-1.5">
-                  <div
-                    className={`h-1.5 rounded-full transition-all ${BAR_COLOR[grade]}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </div>
-                {r.hints.length > 0 && (
-                  <ul className="space-y-0.5">
-                    {r.hints.map((hint, i) => (
-                      <li key={i} className="text-xs text-amber-700 flex gap-1.5">
-                        <span className="shrink-0">→</span>
-                        {hint}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
+            {r.name}
+          </button>
+        ) : (
+          <span className="text-sm font-medium text-ink">{r.name}</span>
+        )}
+        <span className="text-xs text-gray-500 tabular-nums whitespace-nowrap">
+          {unscored ? 'Not scored' : `${r.score} of ${r.maxScore}`}
+        </span>
+      </div>
+      {!unscored && (
+        <div className="mt-1.5 h-1 rounded-full bg-gray-200 overflow-hidden">
+          <div className={`h-full ${cell} transition-[width]`} style={{ width: `${pct}%` }} />
         </div>
       )}
+    </li>
+  );
+}
+
+export function Hints({ hints }: { hints: string[] }) {
+  return (
+    <ul className="space-y-2">
+      {hints.map((h, i) => (
+        <li key={i} className="text-sm text-gray-700 pl-3 border-l-2 border-blue-300 leading-snug">{h}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** Quality guidance: the checks for the section in view first, then every check. */
+export function KpiPanel({ kpi, sections, activeId }: Props) {
+  const active = sections.find(s => s.id === activeId);
+  const activeResults = kpi.results.filter(r => active?.kpiIds.includes(r.id));
+  const activeHints = activeResults.flatMap(r => r.hints);
+
+  return (
+    <div className="px-5 py-6 space-y-7">
+      <section aria-labelledby="kpi-here">
+        <h3 id="kpi-here" className="text-sm font-semibold text-ink mb-3">
+          {active ? active.label : 'This section'}
+        </h3>
+        {activeResults.length === 0 ? (
+          <p className="text-sm text-gray-500">No quality checks apply to this section.</p>
+        ) : activeHints.length === 0 ? (
+          <p className="text-sm text-gray-600">This section passes its quality checks.</p>
+        ) : (
+          <Hints hints={activeHints} />
+        )}
+      </section>
+
+      <section aria-labelledby="kpi-all">
+        <h3 id="kpi-all" className="text-sm font-semibold text-ink">All quality checks</h3>
+        <ul className="divide-y divide-gray-100">
+          {kpi.results.map(r => (
+            <CheckRow key={r.id} r={r} section={sectionForKpi(sections, r.id)} />
+          ))}
+        </ul>
+        <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+          Scores are estimated in your browser. Validate the record to get the official score from the validation service.
+        </p>
+      </section>
     </div>
   );
 }

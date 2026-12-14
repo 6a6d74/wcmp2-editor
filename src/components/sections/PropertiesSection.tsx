@@ -27,12 +27,12 @@ export function PropertiesSection({ form, update, resourceTypes = RESOURCE_TYPES
   };
 
   return (
-    <SectionWrapper id="properties" title="Core Properties" required>
+    <SectionWrapper id="properties" title="Core properties" required>
       <div className="space-y-4">
         {/* Resource type */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Resource Type <span className="text-red-500">*</span>
+            Resource type <span className="req">Required</span>
           </label>
           <select
             value={form.resourceType}
@@ -50,7 +50,7 @@ export function PropertiesSection({ form, update, resourceTypes = RESOURCE_TYPES
         {/* Title */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Title <span className="text-red-500">*</span>
+            Title <span className="req">Required</span>
           </label>
           <input
             type="text"
@@ -75,7 +75,7 @@ export function PropertiesSection({ form, update, resourceTypes = RESOURCE_TYPES
         {/* Description */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Description <span className="text-red-500">*</span>
+            Description <span className="req">Required</span>
           </label>
           <textarea
             value={form.description}
@@ -125,7 +125,7 @@ export function PropertiesSection({ form, update, resourceTypes = RESOURCE_TYPES
                   }
                   className={`px-3 py-1.5 rounded-md border text-sm transition-colors ${
                     selected
-                      ? 'bg-blue-600 text-white border-blue-600'
+                      ? 'bg-blue-600 text-on-accent border-blue-600'
                       : 'bg-white text-gray-700 border-gray-200 hover:border-blue-400 hover:bg-blue-50'
                   }`}
                 >

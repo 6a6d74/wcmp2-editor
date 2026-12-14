@@ -31,7 +31,7 @@ export const WEB_IMAGE_MIME_TYPES = [
   'image/webp',
 ];
 
-function gradeFromPct(pct: number): KpiSummary['grade'] {
+export function gradeFromPct(pct: number): KpiSummary['grade'] {
   if (pct >= 80) return 'A';
   if (pct >= 65) return 'B';
   if (pct >= 50) return 'C';

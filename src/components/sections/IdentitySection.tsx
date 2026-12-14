@@ -26,7 +26,7 @@ export function IdentitySection({ form, update }: Props) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Centre ID <span className="text-red-500">*</span>
+            Centre ID <span className="req">Required</span>
           </label>
           <input
             type="text"
@@ -50,7 +50,7 @@ export function IdentitySection({ form, update }: Props) {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Local Identifier <span className="text-red-500">*</span>
+            Local identifier <span className="req">Required</span>
           </label>
           <div className="flex gap-2">
             <input
@@ -87,11 +87,11 @@ export function IdentitySection({ form, update }: Props) {
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Full Record ID
+          Full record ID
         </label>
         <div className="font-mono text-sm bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-gray-700 break-all min-h-[38px]">
           {form.id || (
-            <span className="text-gray-400 italic">Fill Centre ID and Local ID above</span>
+            <span className="font-sans text-gray-400">Fill in the centre ID and local identifier above</span>
           )}
         </div>
       </div>
@@ -99,7 +99,7 @@ export function IdentitySection({ form, update }: Props) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Created <span className="text-red-500">*</span>
+            Created <span className="req">Required</span>
           </label>
           <input
             type="datetime-local"
