@@ -144,7 +144,7 @@ export function ThemesSection({ form, update, disciplines = [] }: Props) {
       <div className="mb-5">
         <div className="text-sm font-medium text-gray-700 mb-2">
           Earth System Discipline{' '}
-          <span className="text-red-500">*</span>
+          <span className="req">Required</span>
           <a
             href={EARTH_SYSTEM_DISCIPLINE_SCHEME}
             target="_blank"
@@ -192,7 +192,7 @@ export function ThemesSection({ form, update, disciplines = [] }: Props) {
       {/* Current themes summary */}
       {form.themes.length > 0 && (
         <div className="mb-5 space-y-2">
-          <div className="text-sm font-medium text-gray-700">Selected Themes</div>
+          <div className="text-sm font-medium text-gray-700">Selected themes</div>
           {form.themes.map(theme => (
             <div key={theme.scheme} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
               <div className="flex items-start justify-between gap-2 mb-2">
@@ -317,7 +317,7 @@ export function ThemesSection({ form, update, disciplines = [] }: Props) {
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-gray-600 mb-1 block">Concept Title (optional)</label>
+              <label className="text-xs font-medium text-gray-600 mb-1 block">Concept title (optional)</label>
               <input
                 type="text"
                 value={customConceptTitle}

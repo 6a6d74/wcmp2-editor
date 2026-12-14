@@ -68,7 +68,7 @@ export function TemporalSection({ form, update }: Props) {
   }, [form.additionalExtentsJson]);
 
   return (
-    <SectionWrapper id="temporal" title="Temporal Extent">
+    <SectionWrapper id="temporal" title="Temporal extent">
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Extent type</label>
@@ -146,7 +146,7 @@ export function TemporalSection({ form, update }: Props) {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Temporal Resolution{' '}
+                Temporal resolution{' '}
                 <span className="text-xs font-normal text-gray-400">(ISO 8601 duration)</span>
               </label>
               <div className="flex gap-2">

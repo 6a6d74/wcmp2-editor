@@ -84,7 +84,7 @@ export function OptionalSection({ form, update }: Props) {
   };
 
   return (
-    <SectionWrapper id="optional" title="Optional Fields">
+    <SectionWrapper id="optional" title="Optional fields">
       <div className="space-y-6">
         {/* Keywords */}
         <div>
@@ -136,7 +136,7 @@ export function OptionalSection({ form, update }: Props) {
         {/* External IDs / PIDs */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Persistent Identifiers{' '}
+            Persistent identifiers{' '}
             <span className="text-xs font-normal text-gray-400">(improves KPI score)</span>
           </label>
 

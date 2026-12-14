@@ -387,7 +387,7 @@ export function GitHubPushDialog({ record, form, onClose }: Props) {
                   </div>
                   <div>
                     <label className="text-xs font-medium text-gray-600 mb-1 block">
-                      Personal Access Token
+                      Personal access token
                     </label>
                     <input
                       type="password"

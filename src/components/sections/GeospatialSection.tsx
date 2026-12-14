@@ -199,7 +199,7 @@ export function GeospatialSection({ form, update }: Props) {
   ];
 
   return (
-    <SectionWrapper id="geospatial" title="Geospatial Extent">
+    <SectionWrapper id="geospatial" title="Geospatial extent">
       <p className="text-sm text-gray-500 mb-3">
         Draw the spatial coverage on the map, pick a country bounding box, enter coordinates manually, paste GeoJSON directly, or set to null for non-spatial datasets.
       </p>

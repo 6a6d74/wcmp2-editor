@@ -207,7 +207,7 @@ export function LinkRow({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <div>
           <label className="text-xs font-medium text-gray-600 mb-1 block">
-            Relation <span className="text-red-500">*</span>
+            Relation <span className="req">Required</span>
           </label>
           <RelationCombobox
             value={link.rel}
@@ -238,7 +238,7 @@ export function LinkRow({
       <div className="flex gap-2 items-start">
         <div className="flex-1">
           <label className="text-xs font-medium text-gray-600 mb-1 block">
-            URL <span className="text-red-500">*</span>
+            URL <span className="req">Required</span>
           </label>
           <input
             type="text"

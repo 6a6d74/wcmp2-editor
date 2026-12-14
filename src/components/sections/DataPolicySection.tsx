@@ -12,16 +12,14 @@ const POLICIES = [
     title: 'Core',
     description:
       'Freely and openly shared without restriction (WMO Resolution 1). No licence link required.',
-    color: 'border-green-400 bg-green-50',
-    badge: 'bg-green-100 text-green-800',
+
   },
   {
     id: 'recommended' as const,
     title: 'Recommended',
     description:
       'Shared with conditions of use. A licence link (rel="license") is required in the Links section.',
-    color: 'border-amber-400 bg-amber-50',
-    badge: 'bg-amber-100 text-amber-800',
+
   },
 ];
 
@@ -30,15 +28,18 @@ export function DataPolicySection({ form, update }: Props) {
   const hasLicenseLink = form.links.some(l => l.rel === 'license');
 
   return (
-    <SectionWrapper id="datapolicy" title="Data Policy" required>
+    <SectionWrapper id="datapolicy" title="Data policy" required>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
         {POLICIES.map(p => (
           <button
             key={p.id}
             type="button"
             onClick={() => update('dataPolicy', p.id)}
-            className={`text-left p-4 rounded-lg border-2 transition-all ${
-              form.dataPolicy === p.id ? p.color : 'border-gray-200 bg-white hover:border-gray-300'
+            aria-pressed={form.dataPolicy === p.id}
+            className={`text-left p-4 rounded-lg border transition-colors ${
+              form.dataPolicy === p.id
+                ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600'
+                : 'border-gray-300 bg-white hover:border-blue-400'
             }`}
           >
             <div className="flex items-center gap-2 mb-1">
@@ -51,13 +52,9 @@ export function DataPolicySection({ form, update }: Props) {
                   <span className="w-2 h-2 rounded-full bg-blue-600 block" />
                 )}
               </span>
-              <span
-                className={`text-xs font-semibold px-2 py-0.5 rounded ${p.badge}`}
-              >
-                {p.title}
-              </span>
+              <span className="text-sm font-semibold text-ink">{p.title}</span>
             </div>
-            <p className="text-xs text-gray-600 mt-1">{p.description}</p>
+            <p className="text-sm text-gray-600 mt-1 leading-snug">{p.description}</p>
           </button>
         ))}
       </div>
