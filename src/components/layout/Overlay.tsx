@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
-function useEscapeAndFocus(onClose: () => void) {
+function useEscapeAndFocus(onClose: () => void, isModal = false) {
   const panelRef = useRef<HTMLDivElement>(null);
   // Keep the latest callback without re-running the effect: the parent re-renders
   // on every keystroke, and re-running would pull focus out of the form.
@@ -11,14 +11,17 @@ function useEscapeAndFocus(onClose: () => void) {
     const previous = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current();
+      if (e.key !== 'Escape') return;
+      // A modal dialog above this panel handles Escape itself.
+      if (!isModal && document.querySelector('[aria-modal="true"]')) return;
+      closeRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       previous?.focus?.();
     };
-  }, []);
+  }, [isModal]);
   return panelRef;
 }
 
@@ -151,10 +154,15 @@ interface ConfirmProps {
   onConfirm: () => void;
   onCancel: () => void;
   danger?: boolean;
+  confirmDisabled?: boolean;
+  /** A third choice, shown between cancel and confirm (e.g. Discard changes). */
+  alternative?: { label: string; onClick: () => void };
 }
 
-export function ConfirmDialog({ title, children, confirmLabel, cancelLabel, onConfirm, onCancel, danger }: ConfirmProps) {
-  const panelRef = useEscapeAndFocus(onCancel);
+export function ConfirmDialog({
+  title, children, confirmLabel, cancelLabel, onConfirm, onCancel, danger, confirmDisabled, alternative,
+}: ConfirmProps) {
+  const panelRef = useEscapeAndFocus(onCancel, true);
   return (
     <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-ink/40 p-4">
       <div
@@ -163,11 +171,11 @@ export function ConfirmDialog({ title, children, confirmLabel, cancelLabel, onCo
         aria-modal="true"
         aria-labelledby="confirm-title"
         tabIndex={-1}
-        className="bg-white rounded-lg shadow-lift w-full max-w-sm p-6 focus:outline-none"
+        className={`bg-white rounded-lg shadow-lift w-full ${alternative ? "max-w-md" : "max-w-sm"} p-6 focus:outline-none`}
       >
         <h2 id="confirm-title" className="text-base font-semibold text-ink mb-2">{title}</h2>
         <div className="text-sm text-gray-600 mb-6">{children}</div>
-        <div className="flex gap-2 justify-end">
+        <div className="flex flex-wrap gap-2 justify-end">
           <button
             type="button"
             onClick={onCancel}
@@ -175,10 +183,20 @@ export function ConfirmDialog({ title, children, confirmLabel, cancelLabel, onCo
           >
             {cancelLabel}
           </button>
+          {alternative && (
+            <button
+              type="button"
+              onClick={alternative.onClick}
+              className="h-9 px-4 rounded-md text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 hover:bg-red-50"
+            >
+              {alternative.label}
+            </button>
+          )}
           <button
             type="button"
             onClick={onConfirm}
-            className={`h-9 px-4 rounded-md text-sm font-semibold text-white ${
+            disabled={confirmDisabled}
+            className={`h-9 px-4 rounded-md text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed ${
               danger ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
             }`}
           >

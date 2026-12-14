@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback, useRef } from 'react';
+import { useMemo, useState, useCallback, useRef, useEffect } from 'react';
 import { Header } from './components/layout/Header';
 import { Sidebar, SpineStrip } from './components/layout/Sidebar';
 import { Drawer, ConfirmDialog } from './components/layout/Overlay';
@@ -26,8 +26,11 @@ import { useVocabulary } from './hooks/useVocabulary';
 import { useValidation } from './hooks/useValidation';
 import { scoreRecord } from './utils/kpiScorer';
 import { buildRecord, downloadRecord } from './utils/wcmp2Builder';
+import { analyzeDraft } from './utils/jsonDraft';
 import type { FormState } from './hooks/useWcmp2Form';
 import { getValidationEndpoints } from './utils/runtimeConfig';
+
+type PendingAction = 'close' | 'quality' | 'validate' | 'download' | 'import' | 'reset' | 'github';
 
 const SECTION_IDS = [
   'identity', 'properties', 'themes', 'geospatial', 'temporal',
@@ -51,6 +54,38 @@ export default function App() {
   const activeId = useActiveSection(SECTION_IDS);
   const closePanel = useCallback(() => setPanel(null), []);
   const layout = usePanelLayout();
+
+  // ── Record JSON editing ────────────────────────────────────────────────
+  // The draft holds what the user typed in the JSON panel, and the JSON it
+  // started from. Until they type, the panel simply shows the live record.
+  const json = useMemo(() => JSON.stringify(record, null, 2), [record]);
+  const [draft, setDraft] = useState<{ text: string; base: string } | null>(null);
+  const draftDirty = draft !== null && draft.text !== draft.base;
+  const jsonDirty = panel === 'json' && draftDirty;
+  const jsonText = draftDirty ? draft.text : json;
+  const jsonAnalysis = useMemo(() => analyzeDraft(jsonText), [jsonText]);
+  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+
+  const editJson = (text: string) =>
+    setDraft(d => ({ text, base: d && d.text !== d.base ? d.base : json }));
+  const discardJson = () => setDraft(null);
+  /** Loads the draft into the form. Returns the saved record, or null if it can't be saved. */
+  const saveJson = () => {
+    const saved = jsonAnalysis.form;
+    if (!saved) return null;
+    load(saved);
+    awaitingFirstEdit.current = false;
+    setDraft(null);
+    return buildRecord(saved);
+  };
+
+  // Warn before leaving the page with unsaved JSON edits.
+  useEffect(() => {
+    if (!jsonDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [jsonDirty]);
   const sidePanelWidth = panel === 'json' ? layout.panelWidth : DEFAULT_PANEL_WIDTH;
   const editorPush = panel === 'json' || panel === 'validation' ? layout.pushFor(sidePanelWidth) : 0;
 
@@ -63,12 +98,31 @@ export default function App() {
     }
   }, [update]);
 
-  const handleValidate = async () => {
+  const handleValidate = async (rec = record) => {
     setPanel('validation');
-    await validate(record);
+    await validate(rec);
   };
 
-  const handleDownload = () => downloadRecord(record);
+  const handleDownload = (rec = record) => downloadRecord(rec);
+
+  /** Carries out an action; `rec` is the record to act on (the just-saved one, after a save). */
+  const runAction = (action: PendingAction, rec = record) => {
+    switch (action) {
+      case 'close': setDraft(null); setPanel(null); break;
+      case 'quality': setDraft(null); setPanel('quality'); break;
+      case 'validate': setDraft(null); void handleValidate(rec); break;
+      case 'download': handleDownload(rec); break;
+      case 'import': setShowImport(true); break;
+      case 'reset': setShowReset(true); break;
+      case 'github': setShowGitHub(true); break;
+    }
+  };
+
+  /** Runs an action, first asking what to do with unsaved JSON edits. */
+  const guard = (action: PendingAction) => {
+    if (jsonDirty) setPendingAction(action);
+    else runAction(action);
+  };
 
   const handleReset = () => {
     reset();
@@ -104,21 +158,21 @@ export default function App() {
       <Header
         title={form.title}
         recordId={form.id}
-        onValidate={handleValidate}
-        onDownload={handleDownload}
-        onReset={() => setShowReset(true)}
-        onImport={() => setShowImport(true)}
-        onPushToGitHub={() => setShowGitHub(true)}
+        onValidate={() => guard('validate')}
+        onDownload={() => guard('download')}
+        onReset={() => guard('reset')}
+        onImport={() => guard('import')}
+        onPushToGitHub={() => guard('github')}
         validating={validationResult.loading}
       />
 
-      <SpineStrip sections={sections} activeId={activeId} kpi={kpi} onShowQuality={() => setPanel('quality')} />
+      <SpineStrip sections={sections} activeId={activeId} kpi={kpi} onShowQuality={() => guard('quality')} />
 
       <div
         className={`flex max-w-[1480px] mx-auto ${editorPush ? 'max-w-none' : ''}`}
         style={editorPush ? { marginRight: editorPush } : undefined}
       >
-        <Sidebar sections={sections} activeId={activeId} kpi={kpi} onShowQuality={() => setPanel('quality')} />
+        <Sidebar sections={sections} activeId={activeId} kpi={kpi} onShowQuality={() => guard('quality')} />
 
         <main className="flex-1 min-w-0 px-0 md:px-8 md:py-8">
           <SectionStatusContext.Provider value={sections}>
@@ -187,9 +241,15 @@ export default function App() {
 
       {panel === 'json' && (
         <JsonDrawer
-          record={record}
-          onDownload={handleDownload}
-          onClose={closePanel}
+          text={jsonText}
+          onChange={editJson}
+          analysis={jsonAnalysis}
+          dirty={draftDirty}
+          formChangedSinceEdit={draftDirty && draft.base !== json}
+          onSave={saveJson}
+          onDiscard={discardJson}
+          onDownload={() => handleDownload()}
+          onClose={() => guard('close')}
           width={layout.panelWidth}
           resize={
             layout.canResize
@@ -208,6 +268,43 @@ export default function App() {
             clearValidation();
           }}
         />
+      )}
+
+      {pendingAction && (
+        <ConfirmDialog
+          title="Save your changes to the record JSON?"
+          confirmLabel="Save changes"
+          confirmDisabled={!jsonAnalysis.form}
+          alternative={{
+            label: 'Discard changes',
+            onClick: () => {
+              const action = pendingAction;
+              setPendingAction(null);
+              discardJson();
+              runAction(action);
+            },
+          }}
+          cancelLabel="Keep editing"
+          onConfirm={() => {
+            const action = pendingAction;
+            const saved = saveJson();
+            setPendingAction(null);
+            if (saved) runAction(action, saved);
+          }}
+          onCancel={() => setPendingAction(null)}
+        >
+          {jsonAnalysis.form ? (
+            <>You've edited the record JSON. Save your changes to update the form, or discard them.</>
+          ) : (
+            <>
+              Your changes can't be saved yet:{' '}
+              {jsonAnalysis.syntax
+                ? `the JSON is not valid${jsonAnalysis.syntax.line ? ` (line ${jsonAnalysis.syntax.line})` : ''}`
+                : jsonAnalysis.blocking[0]?.replace(/\.$/, '')}
+              . Keep editing to fix it, or discard your changes.
+            </>
+          )}
+        </ConfirmDialog>
       )}
 
       {showReset && (
