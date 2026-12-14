@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { StateMark } from '../layout/marks';
+import { stateLabel } from '../../utils/grades';
+import { useSectionInfo } from './sectionContext';
 
 interface Props {
   id: string;
@@ -8,16 +11,29 @@ interface Props {
 }
 
 export function SectionWrapper({ id, title, required, children }: Props) {
+  const info = useSectionInfo(id);
+  const headingId = `${id}-heading`;
   return (
-    <section id={id} className="scroll-mt-16 bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-      <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
-        {title}
-        {required && (
-          <span className="text-xs font-normal text-red-500 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded">
-            required
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className="scroll-mt-[84px] md:scroll-mt-[68px] px-5 sm:px-10 pt-9 pb-10 border-t border-gray-200 first:border-t-0"
+    >
+      <header className="flex items-center gap-3 mb-6">
+        {info && <StateMark state={info.state} required={!!required} size={16} />}
+        <h2
+          id={headingId}
+          tabIndex={-1}
+          className="text-[22px] leading-tight font-semibold tracking-[-0.01em] text-ink focus:outline-none"
+        >
+          {title}
+        </h2>
+        {info && (
+          <span className={`ml-auto text-sm text-right ${info.state === 'issue' ? 'text-red-700' : 'text-gray-500'}`}>
+            {info.note ?? stateLabel(info.state, !!required)}
           </span>
         )}
-      </h2>
+      </header>
       {children}
     </section>
   );
